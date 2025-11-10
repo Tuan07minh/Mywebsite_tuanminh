@@ -1,0 +1,48 @@
+{
+  "projects": [
+    {
+      "id": "proj_002",
+      "title": "Template Dashboard Admin",
+      "category": "templates",
+      "description": "Dashboard admin đầy đủ tính năng với biểu đồ, quản lý users, và responsive",
+      "link": "https://drive.google.com/file/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ123456",
+      "type": "public",
+      "required_otp": false,
+      "created_at": "2025-01-12T11:20:00",
+      "created_by": "admin"
+    },
+    {
+      "id": "proj_003",
+      "title": "Chatbot AI với GPT",
+      "category": "chatbot",
+      "description": "Chatbot sử dụng API GPT-3.5, có context memory và hỗ trợ tiếng Việt",
+      "link": "https://github.com/example/gpt-chatbot",
+      "type": "public",
+      "required_otp": false,
+      "created_at": "2025-01-15T09:30:00",
+      "created_by": "admin"
+    },
+    {
+      "id": "proj_004",
+      "title": "Chatbot Customer Support",
+      "category": "chatbot",
+      "description": "Chatbot tự động trả lời khách hàng, tích hợp với database câu hỏi thường gặp",
+      "link": "https://drive.google.com/file/d/2BcDeFgHiJkLmNoPqRsTuVwXyZ789012",
+      "type": "private",
+      "required_otp": true,
+      "created_at": "2025-01-18T14:00:00",
+      "created_by": "admin"
+    },
+    {
+      "id": "proj_005",
+      "title": "Nhận Diện Khuôn Mặt - Face Recognition",
+      "category": "computer_vision",
+      "description": "Hệ thống nhận diện khuôn mặt realtime sử dụng OpenCV và Deep Learning",
+      "link": "https://github.com/example/face-recognition-system",
+      "type": "private",
+      "required_otp": true,
+      "created_at": "2025-01-22T10:15:00",
+      "created_by": "admin"
+    }
+  ]
+}

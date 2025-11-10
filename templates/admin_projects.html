@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý dự án - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .admin-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .admin-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-body {
+        padding: 0;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .data-table thead {
+        background: var(--bg-secondary);
+        border-bottom: 2px solid var(--border);
+    }
+
+    .data-table th {
+        padding: 16px 20px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+        background: var(--bg-secondary);
+    }
+
+    .data-table td {
+        padding: 16px 20px;
+        color: var(--text-secondary);
+        vertical-align: middle;
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .category-badge.category-templates {
+        background: rgba(33, 150, 243, 0.15);
+        color: #2196f3;
+    }
+
+    .category-badge.category-chatbot {
+        background: rgba(156, 39, 176, 0.15);
+        color: #9c27b0;
+    }
+
+    .category-badge.category-computer_vision {
+        background: rgba(255, 152, 0, 0.15);
+        color: #ff9800;
+    }
+
+    .badge-success {
+        background: rgba(0, 201, 109, 0.15);
+        color: var(--primary);
+    }
+
+    .badge-warning {
+        background: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+    }
+
+    .link-text {
+        color: var(--primary);
+        text-decoration: none;
+        font-family: monospace;
+        font-size: 13px;
+    }
+
+    .link-text:hover {
+        text-decoration: underline;
+    }
+
+    .btn-action {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-right: 6px;
+    }
+
+    .btn-edit {
+        background: rgba(33, 150, 243, 0.15);
+        color: #2196f3;
+    }
+
+    .btn-edit:hover {
+        background: #2196f3;
+        color: white;
+    }
+
+    .btn-delete {
+        background: rgba(244, 67, 54, 0.15);
+        color: #f44336;
+    }
+
+    .btn-delete:hover {
+        background: #f44336;
+        color: white;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    .modal-large {
+        max-width: 700px;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        background: var(--bg-card);
+        z-index: 10;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+        background: var(--bg-secondary);
+        color: var(--text);
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--bg-secondary);
+        color: var(--text);
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 201, 109, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+    }
+
+    select.form-control {
+        cursor: pointer;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .modal-actions .btn {
+        flex: 1;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-state h3 {
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+        .admin-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .admin-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .data-table {
+            font-size: 13px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+        }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            margin: 4px 0;
+        }
+
+        .modal-content {
+            width: 95%;
+        }
+
+        .modal-actions {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .table-responsive {
+            overflow-x: scroll;
+        }
+
+        .data-table {
+            min-width: 900px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Quản lý dự án</h1>
+        <button class="btn btn-primary" onclick="openAddProjectModal()">Thêm dự án mới</button>
+    </div>
+
+    <div class="admin-card">
+        <div class="card-body">
+            {% if projects %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Danh mục</th>
+                            <th>Loại</th>
+                            <th>Link</th>
+                            <th>Ngày tạo</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for project in projects %}
+                        <tr>
+                            <td><strong>{{ project.title }}</strong></td>
+                            <td>
+                                <span class="category-badge category-{{ project.category }}">
+                                    {{ project.category }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if project.type == 'public' %}badge-success{% else %}badge-warning{% endif %}">
+                                    {{ project.type }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ project.link }}" target="_blank" class="link-text">
+                                    {{ project.link[:40] }}...
+                                </a>
+                            </td>
+                            <td>{{ project.created_at[:10] }}</td>
+                            <td>
+                                <button class="btn-action btn-edit" onclick="editProject('{{ project.id }}', '{{ project.title }}', '{{ project.category }}', '{{ project.description }}', '{{ project.link }}', '{{ project.type }}')">
+                                    Sửa
+                                </button>
+                                <button class="btn-action btn-delete" onclick="deleteProject('{{ project.id }}', '{{ project.title }}')">
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>Chưa có dự án nào</h3>
+                <p>Bắt đầu bằng cách thêm dự án mới</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="projectModal" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalTitle">Thêm dự án mới</h2>
+            <button class="modal-close" onclick="closeProjectModal()">×</button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="projectForm" method="POST" action="{{ url_for('admin_add_project') }}">
+                <input type="hidden" id="projectId" name="project_id">
+                
+                <div class="form-group">
+                    <label for="title">Tiêu đề dự án</label>
+                    <input type="text" id="title" name="title" class="form-control" 
+                           placeholder="Nhập tiêu đề dự án" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Danh mục</label>
+                    <select id="category" name="category" class="form-control" required>
+                        <option value="">Chọn danh mục</option>
+                        <option value="templates">Templates</option>
+                        <option value="chatbot">Chatbot</option>
+                        <option value="computer_vision">Computer Vision</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Mô tả</label>
+                    <textarea id="description" name="description" class="form-control" 
+                              placeholder="Mô tả chi tiết về dự án" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="link">Link tải xuống</label>
+                    <input type="url" id="link" name="link" class="form-control" 
+                           placeholder="https://github.com/..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Loại dự án</label>
+                    <select id="type" name="type" class="form-control" required>
+                        <option value="">Chọn loại</option>
+                        <option value="public">Public - Tải tự do</option>
+                        <option value="private">Private - Cần OTP</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeProjectModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu dự án</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openAddProjectModal() {
+    document.getElementById('modalTitle').textContent = 'Thêm dự án mới';
+    document.getElementById('projectForm').action = '{{ url_for("admin_add_project") }}';
+    document.getElementById('projectForm').reset();
+    document.getElementById('projectId').value = '';
+    document.getElementById('projectModal').style.display = 'flex';
+}
+
+function editProject(id, title, category, description, link, type) {
+    document.getElementById('modalTitle').textContent = 'Chỉnh sửa dự án';
+    document.getElementById('projectForm').action = `/admin/projects/edit/${id}`;
+    document.getElementById('projectId').value = id;
+    document.getElementById('title').value = title;
+    document.getElementById('category').value = category;
+    document.getElementById('description').value = description;
+    document.getElementById('link').value = link;
+    document.getElementById('type').value = type;
+    document.getElementById('projectModal').style.display = 'flex';
+}
+
+function closeProjectModal() {
+    document.getElementById('projectModal').style.display = 'none';
+}
+
+function deleteProject(id, title) {
+    if (confirm(`Bạn có chắc muốn xóa dự án "${title}"?\n\nHành động này không thể hoàn tác.`)) {
+        fetch(`/admin/projects/delete/${id}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('❌ Có lỗi xảy ra: ' + error);
+        });
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('projectModal');
+    if (event.target == modal) {
+        closeProjectModal();
+    }
+}
+</script>
+{% endblock %}

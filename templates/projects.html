@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_name }} - MyWebsite{% endblock %}
+
+{% block extra_css %}
+<style>
+    .projects-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        padding: 50px 20px;
+        margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text);
+    }
+
+    .page-header p {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .category-nav {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 50px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .category-btn {
+        padding: 12px 28px;
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .category-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 201, 109, 0.15);
+    }
+
+    .category-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+
+    .project-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary);
+    }
+
+    .project-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .project-type-badge {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .project-type-badge.public {
+        background: rgba(0, 201, 109, 0.15);
+        color: var(--primary);
+    }
+
+    .project-type-badge.private {
+        background: rgba(255, 152, 0, 0.15);
+        color: #ff9800;
+    }
+
+    .otp-badge {
+        padding: 6px 14px;
+        background: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .project-body {
+        padding: 24px;
+    }
+
+    .project-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text);
+        line-height: 1.4;
+    }
+
+    .project-description {
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .project-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+    }
+
+    .meta-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+    }
+
+    .meta-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .meta-value {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .project-footer {
+        padding: 20px;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border);
+    }
+
+    .btn-block {
+        width: 100%;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-block.btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-block.btn-primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 201, 109, 0.3);
+    }
+
+    .btn-block.btn-warning {
+        background: #ff9800;
+        color: white;
+    }
+
+    .btn-block.btn-warning:hover {
+        background: #f57c00;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        margin-bottom: 12px;
+        color: var(--text);
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        font-size: 15px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        overflow: hidden;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+        background: var(--bg-secondary);
+        color: var(--text);
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .modal-body p {
+        margin-bottom: 8px;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    .modal-description {
+        color: var(--text-secondary);
+        margin: 15px 0 25px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 15px;
+        background: var(--bg-secondary);
+        color: var(--text);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 201, 109, 0.1);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .modal-actions .btn {
+        flex: 1;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .projects-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .category-nav {
+            flex-direction: column;
+        }
+
+        .category-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-content {
+            width: 95%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="projects-container">
+    <div class="page-header">
+        <h1>{{ category_name }}</h1>
+        <p>Khám phá các dự án chất lượng trong danh mục này</p>
+    </div>
+
+    <div class="category-nav">
+        <a href="{{ url_for('projects', category='templates') }}" 
+           class="category-btn {% if category == 'templates' %}active{% endif %}">
+            Mẫu Templates
+        </a>
+        <a href="{{ url_for('projects', category='chatbot') }}" 
+           class="category-btn {% if category == 'chatbot' %}active{% endif %}">
+            Chatbot
+        </a>
+        <a href="{{ url_for('projects', category='computer_vision') }}" 
+           class="category-btn {% if category == 'computer_vision' %}active{% endif %}">
+            Thị giác máy tính
+        </a>
+    </div>
+
+    {% if projects %}
+    <div class="projects-grid">
+        {% for project in projects %}
+        <div class="project-card">
+            <div class="project-header">
+                <div class="project-type-badge {{ project.type }}">
+                    {% if project.type == 'public' %}
+                    Public
+                    {% else %}
+                    Private
+                    {% endif %}
+                </div>
+                {% if project.required_otp %}
+                <div class="otp-badge">Cần OTP</div>
+                {% endif %}
+            </div>
+            
+            <div class="project-body">
+                <h3 class="project-title">{{ project.title }}</h3>
+                <p class="project-description">{{ project.description }}</p>
+                
+                <div class="project-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Ngày tạo</span>
+                        <span class="meta-value">{{ project.created_at[:10] }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Tạo bởi</span>
+                        <span class="meta-value">{{ project.created_by }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="project-footer">
+                {% if project.type == 'public' %}
+                <button class="btn btn-primary btn-block" onclick="downloadProject('{{ project.id }}', false)">
+                    Tải xuống
+                </button>
+                {% else %}
+                <button class="btn btn-warning btn-block" onclick="openOTPModal('{{ project.id }}', '{{ project.title }}')">
+                    Nhập OTP để tải
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>Chưa có dự án nào</h3>
+        <p>Hiện tại chưa có dự án nào trong danh mục này</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">Quay về trang chủ</a>
+    </div>
+    {% endif %}
+</div>
+
+<div id="otpModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Nhập mã OTP</h2>
+            <button class="modal-close" onclick="closeOTPModal()">×</button>
+        </div>
+        
+        <div class="modal-body">
+            <p>Dự án: <strong id="modalProjectTitle"></strong></p>
+            <p class="modal-description">Vui lòng nhập mã OTP do admin cấp để tải dự án này</p>
+            
+            <form id="otpForm" onsubmit="submitOTP(event)">
+                <input type="hidden" id="modalProjectId" value="">
+                
+                <div class="form-group">
+                    <label for="otpCode">Mã OTP</label>
+                    <input type="text" id="otpCode" class="form-control" 
+                           placeholder="Nhập mã OTP (VD: ABC123WXYZ)" 
+                           required maxlength="20" style="text-transform: uppercase;">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeOTPModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function downloadProject(projectId, needOTP) {
+    if (!needOTP) {
+        fetch(`/download/${projectId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.open(data.link, '_blank');
+                alert('✅ ' + data.message);
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('❌ Có lỗi xảy ra: ' + error);
+        });
+    }
+}
+
+function openOTPModal(projectId, projectTitle) {
+    document.getElementById('modalProjectId').value = projectId;
+    document.getElementById('modalProjectTitle').textContent = projectTitle;
+    document.getElementById('otpCode').value = '';
+    document.getElementById('otpModal').style.display = 'flex';
+}
+
+function closeOTPModal() {
+    document.getElementById('otpModal').style.display = 'none';
+}
+
+function submitOTP(event) {
+    event.preventDefault();
+    
+    const projectId = document.getElementById('modalProjectId').value;
+    const otpCode = document.getElementById('otpCode').value.trim().toUpperCase();
+    
+    if (!otpCode) {
+        alert('Vui lòng nhập mã OTP!');
+        return;
+    }
+    
+    fetch(`/download/${projectId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `otp=${encodeURIComponent(otpCode)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeOTPModal();
+            window.open(data.link, '_blank');
+            alert('✅ ' + data.message);
+        } else {
+            alert('❌ ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('❌ Có lỗi xảy ra: ' + error);
+    });
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('otpModal');
+    if (event.target == modal) {
+        closeOTPModal();
+    }
+}
+</script>
+{% endblock %}

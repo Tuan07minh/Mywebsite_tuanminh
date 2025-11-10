@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý OTP - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>🔑 Quản lý mã OTP</h1>
+        <button class="btn btn-primary" onclick="openGenerateOTPModal()">+ Tạo OTP mới</button>
+    </div>
+
+    <!-- OTP Statistics -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <h3>{{ otps|length }}</h3>
+            <p>Tổng OTP</p>
+        </div>
+        <div class="stat-box">
+            <h3>{{ otps|selectattr('is_used', 'equalto', false)|list|length }}</h3>
+            <p>Chưa sử dụng</p>
+        </div>
+        <div class="stat-box">
+            <h3>{{ otps|selectattr('is_used', 'equalto', true)|list|length }}</h3>
+            <p>Đã sử dụng</p>
+        </div>
+    </div>
+
+    <!-- OTP Table -->
+    <div class="admin-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã OTP</th>
+                            <th>Dự án</th>
+                            <th>User</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th>Ngày dùng</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for otp in otps %}
+                        <tr>
+                            <td>
+                                <code class="otp-code">{{ otp.code }}</code>
+                                <button class="btn-copy" onclick="copyOTP('{{ otp.code }}')">Copy</button>
+                            </td>
+                            <td>{{ otp.project_name }}</td>
+                            <td>{{ otp.user_name }}</td>
+                            <td>
+                                {% if otp.is_used %}
+                                <span class="badge badge-danger">Đã dùng</span>
+                                {% else %}
+                                <span class="badge badge-success">Chưa dùng</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ otp.created_at[:10] }}</td>
+                            <td>
+                                {% if otp.used_at %}
+                                {{ otp.used_at[:10] }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not otp.is_used %}
+                                <button class="btn-action btn-delete" onclick="deleteOTP('{{ otp.id }}', '{{ otp.code }}')">
+                                    Xóa
+                                </button>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate OTP Modal -->
+<div id="otpModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Tạo mã OTP mới</h2>
+            <button class="modal-close" onclick="closeOTPModal()">×</button>
+        </div>
+        
+        <div class="modal-body">
+            <form method="POST" action="{{ url_for('admin_generate_otp') }}">
+                <div class="form-group">
+                    <label for="project_id">Chọn dự án (Private) *</label>
+                    <select id="project_id" name="project_id" class="form-control" required>
+                        <option value="">-- Chọn dự án --</option>
+                        {% for project in private_projects %}
+                        <option value="{{ project.id }}">{{ project.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_id">Chọn người dùng *</label>
+                    <select id="user_id" name="user_id" class="form-control" required>
+                        <option value="">-- Chọn user --</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>Lưu ý:</strong> Mã OTP sẽ được tạo tự động và chỉ sử dụng được 1 lần duy nhất.
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeOTPModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Tạo OTP</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openGenerateOTPModal() {
+    document.getElementById('otpModal').style.display = 'flex';
+}
+
+function closeOTPModal() {
+    document.getElementById('otpModal').style.display = 'none';
+}
+
+function copyOTP(code) {
+    navigator.clipboard.writeText(code).then(() => {
+        alert('✅ Đã copy mã OTP: ' + code);
+    });
+}
+
+function deleteOTP(id, code) {
+    if (confirm(`Bạn có chắc muốn xóa mã OTP "${code}"?`)) {
+        fetch(`/admin/otps/delete/${id}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        });
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('otpModal');
+    if (event.target == modal) {
+        closeOTPModal();
+    }
+}
+</script>
+{% endblock %}

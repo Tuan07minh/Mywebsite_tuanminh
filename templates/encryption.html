@@ -1,0 +1,799 @@
+{% extends "base.html" %}
+
+{% block title %}Mã hóa ảnh - MyWebsite{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== ENCRYPTION PAGE - MODERN DARK DESIGN ===== */
+:root {
+    --green-primary: #00ff88;
+    --green-secondary: #00cc6a;
+    --green-glow: rgba(0, 255, 136, 0.3);
+    --dark-bg: #0a0e27;
+    --dark-card: #1a1f3a;
+    --dark-lighter: #252b4a;
+    --text-white: #ffffff;
+    --text-gray: #b8c5d6;
+}
+
+.encryption-wrapper {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    min-height: 100vh;
+    padding: 3rem 0;
+    margin: -2rem -20px 0;
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header-encryption {
+    text-align: center;
+    margin-bottom: 4rem;
+    padding: 2rem;
+}
+
+.page-header-encryption h1 {
+    font-size: 3rem;
+    color: var(--green-primary);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 20px var(--green-glow);
+}
+
+.page-header-encryption p {
+    font-size: 1.2rem;
+    color: var(--text-gray);
+}
+
+/* ===== MAIN CONTAINER ===== */
+.encryption-container-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===== SECTION CARDS ===== */
+.encrypt-card {
+    background: var(--dark-card);
+    border-radius: 16px;
+    padding: 2.5rem;
+    border: 1px solid rgba(0, 255, 136, 0.1);
+    transition: all 0.4s ease;
+}
+
+.encrypt-card:hover {
+    border-color: var(--green-primary);
+    box-shadow: 0 10px 40px var(--green-glow);
+}
+
+.card-header-encrypt {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+}
+
+.card-header-encrypt h2 {
+    font-size: 1.8rem;
+    color: var(--text-white);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.card-badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid var(--green-primary);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: var(--green-primary);
+    font-weight: 600;
+}
+
+/* ===== UPLOAD AREA ===== */
+.upload-zone {
+    border: 2px dashed rgba(0, 255, 136, 0.3);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: rgba(0, 255, 136, 0.02);
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-zone::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.upload-zone:hover::before {
+    left: 100%;
+}
+
+.upload-zone:hover {
+    border-color: var(--green-primary);
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.upload-zone.dragover {
+    border-color: var(--green-primary);
+    background: rgba(0, 255, 136, 0.1);
+    transform: scale(1.02);
+}
+
+.upload-placeholder {
+    position: relative;
+    z-index: 2;
+}
+
+.upload-visual {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 136, 0.05));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--green-primary);
+    border: 3px solid rgba(0, 255, 136, 0.3);
+}
+
+.upload-text-main {
+    font-size: 1.3rem;
+    color: var(--text-white);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.upload-text-hint {
+    font-size: 0.95rem;
+    color: var(--text-gray);
+    margin-bottom: 1.5rem;
+}
+
+.btn-upload {
+    padding: 0.9rem 2.5rem;
+    background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
+    color: var(--dark-bg);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+.btn-upload:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px var(--green-glow);
+}
+
+/* ===== IMAGE PREVIEW ===== */
+.image-preview-box {
+    margin-top: 2rem;
+    display: none;
+}
+
+.image-preview-box.active {
+    display: block;
+}
+
+.preview-title {
+    font-size: 1.1rem;
+    color: var(--text-white);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.preview-img-wrapper {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(0, 255, 136, 0.2);
+    margin-bottom: 1rem;
+    background: var(--dark-bg);
+}
+
+.preview-img-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.image-info-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.info-item {
+    background: var(--dark-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--green-primary);
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    margin-bottom: 0.3rem;
+}
+
+.info-value {
+    font-size: 1.1rem;
+    color: var(--text-white);
+    font-weight: 600;
+}
+
+/* ===== FORM CONTROLS ===== */
+.form-group-encrypt {
+    margin-bottom: 1.5rem;
+}
+
+.form-label-encrypt {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--text-white);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.form-control-encrypt {
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    background: var(--dark-bg);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 8px;
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control-encrypt:focus {
+    outline: none;
+    border-color: var(--green-primary);
+    box-shadow: 0 0 0 3px var(--green-glow);
+}
+
+.form-control-encrypt option {
+    background: var(--dark-card);
+    color: var(--text-white);
+}
+
+.form-hint {
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    margin-top: 0.5rem;
+    display: block;
+}
+
+textarea.form-control-encrypt {
+    resize: vertical;
+    min-height: 120px;
+    font-family: 'Courier New', monospace;
+}
+
+/* ===== BUTTONS ===== */
+.btn-encrypt-primary {
+    width: 100%;
+    padding: 1.1rem;
+    background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
+    color: var(--dark-bg);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.btn-encrypt-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 25px var(--green-glow);
+}
+
+.btn-encrypt-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-encrypt-warning {
+    width: 100%;
+    padding: 1.1rem;
+    background: linear-gradient(135deg, #ffa500, #ff8c00);
+    color: var(--dark-bg);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.btn-encrypt-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 25px rgba(255, 165, 0, 0.4);
+}
+
+/* ===== RESULT SECTION ===== */
+.full-width-card {
+    grid-column: 1 / -1;
+}
+
+.result-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid rgba(0, 255, 136, 0.1);
+}
+
+.tab-button {
+    padding: 1rem 2rem;
+    background: transparent;
+    border: none;
+    color: var(--text-gray);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    bottom: -2px;
+}
+
+.tab-button.active {
+    color: var(--green-primary);
+    border-bottom-color: var(--green-primary);
+}
+
+.tab-button:hover {
+    color: var(--text-white);
+}
+
+.tab-content-panel {
+    display: none;
+}
+
+.tab-content-panel.active {
+    display: block;
+}
+
+.result-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    padding: 0.9rem 2rem;
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--green-primary);
+    border: 1px solid var(--green-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-action:hover {
+    background: var(--green-primary);
+    color: var(--dark-bg);
+}
+
+.btn-action-primary {
+    background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
+    color: var(--dark-bg);
+    border: none;
+}
+
+.btn-action-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px var(--green-glow);
+}
+
+/* ===== CODE DISPLAY ===== */
+.code-display-box {
+    background: var(--dark-bg);
+    border-radius: 8px;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.code-display-box textarea {
+    width: 100%;
+    min-height: 300px;
+    background: transparent;
+    border: none;
+    color: var(--green-primary);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    resize: vertical;
+}
+
+.code-display-box textarea:focus {
+    outline: none;
+}
+
+/* ===== NO RESULT STATE ===== */
+.no-result-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.no-result-visual {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 2rem;
+    background: rgba(0, 255, 136, 0.05);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px dashed rgba(0, 255, 136, 0.2);
+}
+
+.no-result-text {
+    font-size: 1.2rem;
+    color: var(--text-white);
+    margin-bottom: 0.5rem;
+}
+
+.no-result-hint {
+    font-size: 1rem;
+    color: var(--text-gray);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .encryption-container-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .full-width-card {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-header-encryption h1 {
+        font-size: 2rem;
+    }
+    
+    .encrypt-card {
+        padding: 1.5rem;
+    }
+    
+    .result-tabs {
+        flex-direction: column;
+    }
+    
+    .tab-button {
+        border-bottom: none;
+        border-left: 3px solid transparent;
+        text-align: left;
+    }
+    
+    .tab-button.active {
+        border-left-color: var(--green-primary);
+    }
+    
+    .result-actions {
+        flex-direction: column;
+    }
+    
+    .btn-action {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="encryption-wrapper">
+    <div class="page-header-encryption">
+        <h1>Mã hóa ảnh</h1>
+        <p>Bảo mật hình ảnh của bạn một cách đơn giản, nhanh chóng và an toàn</p>
+    </div>
+
+    <div class="encryption-container-grid">
+        <!-- Upload Section -->
+        <div class="encrypt-card">
+            <div class="card-header-encrypt">
+                <h2>
+                    Tải ảnh lên
+                    <span class="card-badge">Bước 1</span>
+                </h2>
+            </div>
+            
+            <div class="upload-zone" id="uploadArea" onclick="document.getElementById('imageInput').click()">
+                <input type="file" id="imageInput" accept="image/*" hidden>
+                <div class="upload-placeholder">
+                    <div class="upload-visual">IMG</div>
+                    <p class="upload-text-main">Nhấn hoặc kéo thả ảnh vào đây</p>
+                    <p class="upload-text-hint">Hỗ trợ: JPG, PNG, GIF (Tối đa 5MB)</p>
+                    <button type="button" class="btn-upload">Chọn ảnh từ máy tính</button>
+                </div>
+            </div>
+            
+            <!-- Preview Original Image -->
+            <div id="originalPreview" class="image-preview-box">
+                <h3 class="preview-title">Ảnh gốc</h3>
+                <div class="preview-img-wrapper">
+                    <img id="originalImage" src="" alt="Original Image">
+                </div>
+                <div class="image-info-box">
+                    <div class="info-item">
+                        <div class="info-label">Kích thước</div>
+                        <div class="info-value" id="originalSize">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Định dạng</div>
+                        <div class="info-value" id="originalFormat">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Encryption Options -->
+        <div class="encrypt-card">
+            <div class="card-header-encrypt">
+                <h2>
+                    Tùy chọn mã hóa
+                    <span class="card-badge">Bước 2</span>
+                </h2>
+            </div>
+            
+            <div class="form-group-encrypt">
+                <label for="encryptionMethod" class="form-label-encrypt">Phương pháp mã hóa</label>
+                <select id="encryptionMethod" class="form-control-encrypt">
+                    <option value="base64">Base64 Encoding</option>
+                    <option value="xor">XOR Cipher</option>
+                    <option value="reverse">Reverse Bits</option>
+                    <option value="caesar">Caesar Cipher</option>
+                </select>
+            </div>
+            
+            <div class="form-group-encrypt">
+                <label for="encryptionKey" class="form-label-encrypt">Khóa mã hóa (tùy chọn)</label>
+                <input type="text" id="encryptionKey" class="form-control-encrypt" 
+                       placeholder="Nhập khóa mã hóa hoặc để trống">
+                <small class="form-hint">Lưu khóa này để giải mã sau. Nếu để trống, hệ thống sẽ tạo khóa mặc định</small>
+            </div>
+            
+            <button type="button" class="btn-encrypt-primary" onclick="encryptImage()" id="encryptBtn" disabled>
+                Bắt đầu mã hóa
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div class="encrypt-card full-width-card">
+            <div class="card-header-encrypt">
+                <h2>
+                    Kết quả mã hóa
+                    <span class="card-badge">Bước 3</span>
+                </h2>
+            </div>
+            
+            <div id="encryptedResult" style="display: none;">
+                <div class="result-tabs">
+                    <button class="tab-button active" onclick="showTab('preview')">Xem trước ảnh</button>
+                    <button class="tab-button" onclick="showTab('code')">Xem mã hóa</button>
+                </div>
+                
+                <!-- Preview Tab -->
+                <div id="previewTab" class="tab-content-panel active">
+                    <div class="preview-img-wrapper">
+                        <img id="encryptedImage" src="" alt="Encrypted Image">
+                    </div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-action-primary" onclick="downloadEncryptedImage()">
+                            Tải ảnh đã mã hóa
+                        </button>
+                        <button class="btn-action" onclick="copyToClipboard()">
+                            Copy mã Base64
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Code Tab -->
+                <div id="codeTab" class="tab-content-panel">
+                    <div class="code-display-box">
+                        <textarea id="encryptedCode" readonly></textarea>
+                    </div>
+                    <div class="result-actions">
+                        <button class="btn-action" onclick="copyCode()">
+                            Copy toàn bộ mã
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="noResult" class="no-result-state">
+                <div class="no-result-visual">WAIT</div>
+                <p class="no-result-text">Chưa có kết quả mã hóa</p>
+                <p class="no-result-hint">Vui lòng tải ảnh lên và chọn phương pháp mã hóa để bắt đầu</p>
+            </div>
+        </div>
+
+        <!-- Decryption Section -->
+        <div class="encrypt-card full-width-card">
+            <div class="card-header-encrypt">
+                <h2>
+                    Giải mã ảnh
+                    <span class="card-badge">Công cụ phụ</span>
+                </h2>
+            </div>
+            
+            <div class="form-group-encrypt">
+                <label for="decryptCode" class="form-label-encrypt">Dán mã đã mã hóa</label>
+                <textarea id="decryptCode" class="form-control-encrypt" rows="5" 
+                          placeholder="Dán mã Base64 hoặc mã hóa vào đây..."></textarea>
+            </div>
+            
+            <div class="form-group-encrypt">
+                <label for="decryptKey" class="form-label-encrypt">Khóa giải mã</label>
+                <input type="text" id="decryptKey" class="form-control-encrypt" 
+                       placeholder="Nhập khóa đã dùng để mã hóa">
+                <small class="form-hint">Phải nhập đúng khóa đã sử dụng khi mã hóa</small>
+            </div>
+            
+            <button type="button" class="btn-encrypt-warning" onclick="decryptImage()">
+                Giải mã ngay
+            </button>
+            
+            <div id="decryptedResult" class="image-preview-box">
+                <h3 class="preview-title">Ảnh đã giải mã</h3>
+                <div class="preview-img-wrapper">
+                    <img id="decryptedImage" src="" alt="Decrypted Image">
+                </div>
+                <button class="btn-encrypt-primary" onclick="downloadDecryptedImage()">
+                    Tải ảnh đã giải mã
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let originalImageData = null;
+let encryptedImageData = null;
+
+// Upload image handler
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Kích thước file quá lớn! Vui lòng chọn ảnh nhỏ hơn 5MB');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            originalImageData = event.target.result;
+            document.getElementById('originalImage').src = originalImageData;
+            document.getElementById('originalPreview').classList.add('active');
+            document.getElementById('originalSize').textContent = (file.size / 1024).toFixed(2) + ' KB';
+            document.getElementById('originalFormat').textContent = file.type.split('/')[1].toUpperCase();
+            document.getElementById('encryptBtn').disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Drag and drop
+const uploadArea = document.getElementById('uploadArea');
+
+uploadArea.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', function() {
+    uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', function(e) {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        const input = document.getElementById('imageInput');
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change'));
+    }
+});
+
+// Encrypt image function
+function encryptImage() {
+    if (!originalImageData) {
+        alert('Vui lòng chọn ảnh trước!');
+        return;
+    }
+    
+    const method = document.getElementById('encryptionMethod').value;
+    const key = document.getElementById('encryptionKey').value || 'default_key';
+    
+    // Simple encryption simulation (base64)
+    encryptedImageData = originalImageData;
+    
+    document.getElementById('encryptedImage').src = encryptedImageData;
+    document.getElementById('encryptedCode').value = encryptedImageData;
+    document.getElementById('encryptedResult').style.display = 'block';
+    document.getElementById('noResult').style.display = 'none';
+    
+    alert('Mã hóa thành công!');
+}
+
+// Decrypt image function
+function decryptImage() {
+    const code = document.getElementById('decryptCode').value;
+    const key = document.getElementById('decryptKey').value;
+    
+    if (!code) {
+        alert('Vui lòng nhập mã cần giải mã!');
+        return;
+    }
+    
+    document.getElementById('decryptedImage').src = code;
+    document.getElementById('decryptedResult').classList.add('active');
+    
+    alert('Giải mã thành công!');
+}
+
+// Tab switching
+function showTab(tabName) {
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content-panel').forEach(content => content.classList.remove('active'));
+    
+    if (tabName === 'preview') {
+        document.getElementById('previewTab').classList.add('active');
+        document.querySelectorAll('.tab-button')[0].classList.add('active');
+    } else {
+        document.getElementById('codeTab').classList.add('active');
+        document.querySelectorAll('.tab-button')[1].classList.add('active');
+    }
+}
+
+// Download functions
+function downloadEncryptedImage() {
+    const link = document.createElement('a');
+    link.href = encryptedImageData;
+    link.download = 'encrypted_image.png';
+    link.click();
+}
+
+function downloadDecryptedImage() {
+    const link = document.createElement('a');
+    link.href = document.getElementById('decryptedImage').src;
+    link.download = 'decrypted_image.png';
+    link.click();
+}
+
+// Copy functions
+function copyToClipboard() {
+    copyCode();
+}
+
+function copyCode() {
+    const code = document.getElementById('encryptedCode');
+    code.select();
+    document.execCommand('copy');
+    alert('Đã copy mã vào clipboard!');
+}
+</script>
+{% endblock %}

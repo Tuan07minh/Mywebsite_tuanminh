@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MyWebsite{% endblock %}</title>
+    
+    <style>
+        /* ===== VARIABLES ===== */
+        :root {
+            --primary: #00c96d;
+            --primary-hover: #00a85a;
+            
+            /* Dark Mode (Default) */
+            --bg: #000000;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #242424;
+            --text: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #333333;
+        }
+        
+        [data-theme="light"] {
+            --primary: #00c96d;
+            --primary-hover: #00a85a;
+            
+            /* Light Mode */
+            --bg: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-card: #fafafa;
+            --text: #000000;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+        }
+        
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        ul {
+            list-style: none;
+        }
+        
+        button {
+            font-family: inherit;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            gap: 30px;
+        }
+        
+        /* ===== LOGO ===== */
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo:hover {
+            color: var(--primary-hover);
+        }
+        
+        /* ===== NAVIGATION ===== */
+        .nav {
+            flex: 1;
+        }
+        
+        .nav-list {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .nav-item {
+            position: relative;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text);
+            background: var(--bg-card);
+        }
+        
+        /* ===== DROPDOWN ===== */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-width: 180px;
+            padding: 6px;
+            margin-top: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s;
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-menu .nav-link {
+            width: 100%;
+            text-align: left;
+        }
+        
+        /* ===== THEME TOGGLE ===== */
+        .theme-toggle {
+            width: 50px;
+            height: 26px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .theme-toggle:hover {
+            border-color: var(--primary);
+        }
+        
+        .theme-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        [data-theme="light"] .theme-slider {
+            transform: translateX(24px);
+        }
+        
+        /* ===== USER INFO ===== */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .username {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-admin {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .badge-user {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-block;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-outline:hover {
+            background: var(--bg-card);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-logout {
+            background: transparent;
+            color: #ff4444;
+            border: 1px solid #ff4444;
+        }
+        
+        .btn-logout:hover {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* ===== MOBILE MENU ===== */
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .mobile-toggle span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text);
+            transition: all 0.3s;
+        }
+        
+        .mobile-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        
+        .mobile-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .mobile-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+        
+        /* ===== FLASH MESSAGES ===== */
+        .flash-messages {
+            padding: 15px 0;
+        }
+        
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            border: 1px solid;
+        }
+        
+        .alert-success {
+            background: rgba(0, 201, 109, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .alert-error,
+        .alert-danger {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+        
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: #ffc107;
+            color: #ffc107;
+        }
+        
+        .alert-info {
+            background: rgba(33, 150, 243, 0.1);
+            border-color: #2196f3;
+            color: #2196f3;
+        }
+        
+        .alert-close {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        .alert-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            min-height: calc(100vh - 200px);
+            padding: 40px 0;
+        }
+        
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            color: var(--primary);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        .footer-section ul {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header-wrapper {
+                height: 56px;
+            }
+            
+            .nav {
+                position: fixed;
+                top: 56px;
+                left: -100%;
+                width: 280px;
+                height: calc(100vh - 56px);
+                background: var(--bg-secondary);
+                border-right: 1px solid var(--border);
+                padding: 20px;
+                transition: left 0.3s;
+                overflow-y: auto;
+            }
+            
+            .nav.active {
+                left: 0;
+            }
+            
+            .nav-list {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .nav-link {
+                padding: 12px 16px;
+            }
+            
+            .dropdown-menu {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                margin-top: 5px;
+                margin-left: 15px;
+            }
+            
+            .mobile-toggle {
+                display: flex;
+            }
+            
+            .username {
+                display: none;
+            }
+            
+            .auth-buttons,
+            .user-section {
+                gap: 8px;
+            }
+            
+            .btn {
+                padding: 7px 14px;
+                font-size: 13px;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 18px;
+            }
+            
+            .badge {
+                padding: 2px 8px;
+                font-size: 10px;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-wrapper">
+                <!-- Logo -->
+                <a href="{{ url_for('home') }}" class="logo">MyWebsite</a>
+                
+                <!-- Navigation -->
+                {% if session.user_id %}
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                                Trang chủ
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link">Mã hóa</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="{{ url_for('encryption') }}" class="nav-link">Mã hóa ảnh</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link">Dự án</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="{{ url_for('projects', category='templates') }}" class="nav-link">Mẫu Templates</a></li>
+                                <li><a href="{{ url_for('projects', category='chatbot') }}" class="nav-link">Chatbot</a></li>
+                                <li><a href="{{ url_for('projects', category='computer_vision') }}" class="nav-link">Thị giác máy tính</a></li>
+                            </ul>
+                        </li>
+                        
+                        {% if session.role == 'admin' %}
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link">Quản trị</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a></li>
+                                <li><a href="{{ url_for('admin_projects') }}" class="nav-link">Quản lý dự án</a></li>
+                                <li><a href="{{ url_for('admin_otps') }}" class="nav-link">Quản lý OTP</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                <!-- Theme Toggle -->
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <div class="theme-slider"></div>
+                </div>
+                
+                <!-- User Info / Auth Buttons -->
+                {% if session.user_id %}
+                <div class="user-section">
+                    <span class="username">{{ session.username }}</span>
+                    <span class="badge {% if session.role == 'admin' %}badge-admin{% else %}badge-user{% endif %}">
+                        {{ session.role }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-logout">Đăng xuất</a>
+                </div>
+                {% else %}
+                <div class="auth-buttons">
+                    <a href="{{ url_for('login') }}" class="btn btn-outline">Đăng nhập</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Đăng ký</a>
+                </div>
+                {% endif %}
+                
+                <!-- Mobile Toggle -->
+                <button class="mobile-toggle" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            <div class="container">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <span>{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>MyWebsite</h3>
+                    <p>Nền tảng chia sẻ dự án và mã nguồn chất lượng cao</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Liên kết</h3>
+                    <ul>
+                        <li><a href="{{ url_for('home') }}">Trang chủ</a></li>
+                        <li><a href="{{ url_for('encryption') }}">Mã hóa</a></li>
+                        <li><a href="{{ url_for('projects', category='templates') }}">Dự án</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Hỗ trợ</h3>
+                    <ul>
+                        <li><a href="#">Hướng dẫn sử dụng</a></li>
+                        <li><a href="#">Điều khoản</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Thông tin</h3>
+                    <p>Email: contact@mywebsite.com</p>
+                    <p>Hotline: 0123 456 789</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 MyWebsite. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        });
+        
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const nav = document.querySelector('.nav');
+            const toggle = document.querySelector('.mobile-toggle');
+            nav.classList.toggle('active');
+            toggle.classList.toggle('active');
+        }
+        
+        // Close mobile menu on outside click
+        document.addEventListener('click', function(event) {
+            const nav = document.querySelector('.nav');
+            const toggle = document.querySelector('.mobile-toggle');
+            
+            if (nav && !nav.contains(event.target) && !toggle.contains(event.target)) {
+                nav.classList.remove('active');
+                toggle.classList.remove('active');
+            }
+        });
+        
+        // Auto close alerts
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
